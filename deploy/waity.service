@@ -1,0 +1,16 @@
+[Unit]
+Description=waity (Minecraft lobby that starts the server on join and stops it when idle)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=minecraft
+WorkingDirectory=/srv/minecraft/server
+ExecStart=/usr/local/bin/waity -dir /srv/minecraft/server -public play.example.com -name "My Server" -description "A line for the server list" -hold /srv/minecraft/hold -tips /srv/minecraft/tips.txt
+Restart=always
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=180
+
+[Install]
+WantedBy=multi-user.target

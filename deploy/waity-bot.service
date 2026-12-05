@@ -1,0 +1,15 @@
+[Unit]
+Description=waity Discord bot (whitelist and tips)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=minecraft
+WorkingDirectory=/srv/minecraft
+EnvironmentFile=/srv/minecraft/bot.env
+ExecStart=/usr/local/bin/waity-bot -dir /srv/minecraft/server -links /srv/minecraft/links.json -address play.example.com -tips /srv/minecraft/tips.txt
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

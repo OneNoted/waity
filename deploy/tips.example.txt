@@ -1,0 +1,6 @@
+sleeping skips the night only if everyone online is in bed
+type /lobby to visit the parkour while you wait for a friend
+a bucket of water saves more lives than armor
+write down your base coordinates before you go exploring
+torches on the left on the way in, on the right on the way out
+never dig straight down
