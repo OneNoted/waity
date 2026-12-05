@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"math/rand/v2"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/gigantino/waity/internal/files"
 )
 
 type Console interface {
@@ -108,21 +109,5 @@ func Load(path string) ([]string, error) {
 }
 
 func Save(path string, all []string) error {
-	temp, err := os.CreateTemp(filepath.Dir(path), ".tips-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(temp.Name())
-	if _, err := temp.WriteString(strings.Join(all, "\n") + "\n"); err != nil {
-		temp.Close()
-		return err
-	}
-	if err := temp.Chmod(0o644); err != nil {
-		temp.Close()
-		return err
-	}
-	if err := temp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(temp.Name(), path)
+	return files.Replace(path, []byte(strings.Join(all, "\n")+"\n"))
 }

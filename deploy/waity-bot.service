@@ -7,7 +7,7 @@ Wants=network-online.target
 User=minecraft
 WorkingDirectory=/srv/minecraft
 EnvironmentFile=/srv/minecraft/bot.env
-ExecStart=/usr/local/bin/waity-bot -dir /srv/minecraft/server -links /srv/minecraft/links.json -address play.example.com -tips /srv/minecraft/tips.txt
+ExecStart=/usr/local/bin/waity-bot -dir /srv/minecraft/server -links /srv/minecraft/links.json -address play.example.com -tips /srv/minecraft/tips.txt -players /srv/minecraft/players.json
 Restart=always
 RestartSec=10
 

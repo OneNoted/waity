@@ -56,6 +56,7 @@ waity writes the data pack behind `/lobby` into the world folder each time it st
 - `-hold <file>`: while the file exists, waity does not start the server and players stay in the lobby. A server that is already running keeps running.
 - `-idle 10m`: how long the server may sit empty before waity stops it. A player visiting the lobby counts as online.
 - `-tips <file>`: one line per tip. waity posts a random one in the server chat every `-tip-every`, and only while somebody is moving. Needs RCON.
+- `-players <file>`: waity keeps the file up to date with how many players are on the server and in the lobby. Give the same file to `waity-bot -players` and the bot shows the counts as its Discord status.
 - `-lobby-ping <ms>`: the ping shown for every player in the lobby.
 - `-denied-hint "..."`: a second line for the kick message that players who are not whitelisted see.
 

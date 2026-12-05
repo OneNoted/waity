@@ -16,6 +16,7 @@ import (
 
 	"github.com/gigantino/waity/internal/lobby"
 	"github.com/gigantino/waity/internal/mc"
+	"github.com/gigantino/waity/internal/players"
 	"github.com/gigantino/waity/internal/whitelist"
 )
 
@@ -32,6 +33,7 @@ type gate struct {
 	lobby *lobby.Lobby
 	up    atomic.Bool
 	wake  chan string
+	shown *players.Count
 }
 
 func (g *gate) Up() bool {
@@ -68,6 +70,9 @@ func (g *gate) supervise(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
+			if g.cfg.players != "" {
+				os.Remove(g.cfg.players)
+			}
 			return
 		case name := <-g.wake:
 			if g.Held() {
@@ -76,6 +81,7 @@ func (g *gate) supervise(ctx context.Context) {
 			}
 			log.Printf("waity: %s joined, starting the server", name)
 		case <-ticker.C:
+			g.report(0)
 			if g.lobby.Count() == 0 || g.Held() {
 				continue
 			}
@@ -141,8 +147,12 @@ func (g *gate) serve(ctx context.Context) {
 					stop(cmd, exited)
 					return
 				} else {
+					g.report(0)
 					continue
 				}
+			}
+			if err == nil {
+				g.report(online)
 			}
 			waiting := g.lobby.Count()
 			if moved := g.lobby.Follow(); moved > 0 {
@@ -160,6 +170,21 @@ func (g *gate) serve(ctx context.Context) {
 			}
 		}
 	}
+}
+
+func (g *gate) report(server int) {
+	if g.cfg.players == "" {
+		return
+	}
+	now := players.Count{Up: g.Up(), Server: server, Lobby: g.lobby.Count()}
+	if g.shown != nil && *g.shown == now {
+		return
+	}
+	if err := players.Save(g.cfg.players, now); err != nil {
+		log.Printf("waity: cannot write the player count: %v", err)
+		return
+	}
+	g.shown = &now
 }
 
 func stop(cmd *exec.Cmd, exited <-chan error) {

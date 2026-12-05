@@ -27,6 +27,7 @@ type config struct {
 	boot        time.Duration
 	tips        string
 	tipEvery    time.Duration
+	players     string
 	name        string
 	description string
 	version     string
@@ -49,6 +50,7 @@ func main() {
 	ping := flag.Int("lobby-ping", 0, "ping in milliseconds shown for every player in the lobby")
 	tipsPath := flag.String("tips", "", "file with one tip per line, broadcast on the server while players are moving")
 	tipEvery := flag.Duration("tip-every", 5*time.Minute, "time between tips")
+	playersPath := flag.String("players", "", "file kept up to date with how many players are on the server and in the lobby, read by waity-bot")
 	flag.Parse()
 	log.SetFlags(0)
 
@@ -92,6 +94,7 @@ func main() {
 			boot:        *boot,
 			tips:        *tipsPath,
 			tipEvery:    *tipEvery,
+			players:     *playersPath,
 			name:        *name,
 			description: *description,
 			version:     *version,

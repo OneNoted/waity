@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 User=minecraft
 WorkingDirectory=/srv/minecraft/server
-ExecStart=/usr/local/bin/waity -dir /srv/minecraft/server -public play.example.com -name "My Server" -description "A line for the server list" -hold /srv/minecraft/hold -tips /srv/minecraft/tips.txt
+ExecStart=/usr/local/bin/waity -dir /srv/minecraft/server -public play.example.com -name "My Server" -description "A line for the server list" -hold /srv/minecraft/hold -tips /srv/minecraft/tips.txt -players /srv/minecraft/players.json
 Restart=always
 RestartSec=3
 KillMode=mixed

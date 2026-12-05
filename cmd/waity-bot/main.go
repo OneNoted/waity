@@ -32,6 +32,7 @@ func main() {
 	address := flag.String("address", "", "server address shown to players")
 	skins := flag.String("skins", "https://nmsr.nickac.dev", "NMSR instance that renders the skin preview")
 	tipsPath := flag.String("tips", "", "file with one pro tip per line that admins manage with /protip")
+	playersPath := flag.String("players", "", "file written by waity -players, shown as the bot's status")
 	flag.Parse()
 	log.SetFlags(0)
 
@@ -83,6 +84,9 @@ func main() {
 
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
+	if *playersPath != "" {
+		go showPlayers(ctx, session, *playersPath)
+	}
 	<-ctx.Done()
 }
 
