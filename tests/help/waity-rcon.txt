@@ -1,0 +1,3 @@
+Usage of waity-rcon:
+  -dir string
+    	Paper server directory holding server.properties (default ".")

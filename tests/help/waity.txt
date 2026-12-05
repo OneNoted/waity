@@ -1,0 +1,31 @@
+Usage of waity:
+  -boot duration
+    	give up on a server that has not come up after this long (default 5m0s)
+  -denied-hint string
+    	second line of the kick message for players who are not whitelisted
+  -description string
+    	second line shown in the server list while asleep
+  -dir string
+    	Paper server directory holding start.sh, server.properties and whitelist.json (default ".")
+  -hold string
+    	while this file exists the server is not started and players stay in the lobby
+  -idle duration
+    	stop the server after this long with nobody online (default 10m0s)
+  -listen string
+    	public address players connect to (default ":25565")
+  -lobby-ping int
+    	ping in milliseconds shown for every player in the lobby
+  -max-players int
+    	player slots shown in the server list while asleep (default 20)
+  -name string
+    	server name shown in the server list and in lobby messages (default "Minecraft")
+  -players string
+    	file kept up to date with how many players are on the server and in the lobby, read by waity-bot
+  -public string
+    	hostname or IP players use to reach this machine, needed to move them between the lobby and the server
+  -tip-every duration
+    	time between tips (default 5m0s)
+  -tips string
+    	file with one tip per line, broadcast on the server while players are moving
+  -version string
+    	version name shown in the server list while asleep (default "Paper 26.3")

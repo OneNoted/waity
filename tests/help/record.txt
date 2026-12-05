@@ -1,0 +1,9 @@
+Usage of record:
+  -addr string
+    	offline-mode server to record (default "127.0.0.1:25572")
+  -name string
+    	player name to join as (default "Recorder")
+  -out string
+    	file to write the clientbound packets to (default "src/lobby/world/lobby.rec")
+  -seconds int
+    	how long to stay connected, long enough for every chunk to arrive (default 30)

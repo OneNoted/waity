@@ -1,3 +1,4 @@
 /dist/
 /protocol/
-/internal/lobby/world/datapack/
+/src/lobby/world/datapack/
+/target/

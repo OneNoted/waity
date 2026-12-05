@@ -1,0 +1,13 @@
+Usage of waity-bot:
+  -address string
+    	server address shown to players
+  -dir string
+    	server directory holding whitelist.json and server.properties (default ".")
+  -links string
+    	file recording which Discord user whitelisted which account (default "links.json")
+  -players string
+    	file written by waity -players, shown as the bot's status
+  -skins string
+    	NMSR instance that renders the skin preview (default "https://nmsr.nickac.dev")
+  -tips string
+    	file with one pro tip per line that admins manage with /protip
