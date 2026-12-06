@@ -106,6 +106,16 @@ The lobby world is a recording of what a real server sends a joining player, emb
 
 The songs are written as note names in [src/lobby/music.rs](src/lobby/music.rs).
 
+## Kubernetes
+
+[deploy/k8s](deploy/k8s) holds Kustomize manifests that run waity and Paper in one pod, and [deploy/infra](deploy/infra) has OpenTofu and Flux to run them on a local kind cluster, with tofu state in S3 on an AWS emulator. With [mise](https://mise.jdx.dev):
+
+```sh
+mise install
+mise run up
+mise run e2e
+```
+
 ## Development
 
 ```sh
