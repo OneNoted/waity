@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: waity
+resources:
+  - namespace.yaml
+  - service.yaml
+  - statefulset.yaml
+configMapGenerator:
+  - name: waity-server
+    files:
+      - server.properties
+      - paper-global.yml
+      - whitelist.json
+  - name: waity-env
+    literals:
+      - PUBLIC_HOST=play.example.com
+      - SERVER_NAME=Minecraft
+      - IDLE=10m

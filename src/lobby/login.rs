@@ -113,6 +113,7 @@ impl Lobby {
     }
 }
 
+#[cfg_attr(feature = "insecure-offline-auth", allow(dead_code))]
 #[derive(Deserialize)]
 struct Reply {
     id: String,
@@ -122,6 +123,7 @@ struct Reply {
 }
 
 /// Asks Mojang's session server whether `name` really joined with this server hash.
+#[cfg_attr(feature = "insecure-offline-auth", allow(dead_code))]
 pub fn mojang(name: &str, hash: &str) -> io::Result<Profile> {
     static AGENT: LazyLock<ureq::Agent> =
         LazyLock::new(|| ureq::AgentBuilder::new().timeout(Duration::from_secs(10)).build());

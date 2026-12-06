@@ -1,0 +1,31 @@
+# Local kind cluster: an offline-mode server for the scripted e2e client.
+# Needs the image built with `--build-arg FEATURES=insecure-offline-auth` and loaded into the cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: waity
+    newName: localhost/waity
+    newTag: local
+configMapGenerator:
+  - name: waity-server
+    behavior: merge
+    files:
+      - server.properties
+      - whitelist.json
+  - name: waity-env
+    behavior: merge
+    literals:
+      - PUBLIC_HOST=127.0.0.1
+      - IDLE=60s
+patches:
+  - path: pull-never.yaml
+  - path: nodeport.yaml
+  - target:
+      kind: StatefulSet
+      name: waity
+    patch: |
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 2Gi

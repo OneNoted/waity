@@ -24,6 +24,10 @@ path = "src/bin/waity-rcon.rs"
 name = "record"
 path = "src/bin/record.rs"
 
+[features]
+# Trusts every name the client claims instead of asking Mojang. For tests and deployments without internet only.
+insecure-offline-auth = []
+
 [dependencies]
 aes = "0.8"
 cfb8 = "0.8"

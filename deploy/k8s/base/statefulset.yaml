@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: waity
+  labels:
+    app.kubernetes.io/name: waity
+spec:
+  replicas: 1
+  serviceName: waity
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: waity
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: waity
+    spec:
+      terminationGracePeriodSeconds: 180
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: setup
+          image: waity
+          command: [sh, -euc]
+          args:
+            - |
+              jar=/data/paper.jar
+              sha256=2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364
+              if ! echo "$sha256  $jar" | sha256sum -c - >/dev/null 2>&1; then
+                curl -fsSL --retry 5 --retry-all-errors -o "$jar.part" \
+                  "https://fill-data.papermc.io/v1/objects/$sha256/paper-26.3-273.jar"
+                echo "$sha256  $jar.part" | sha256sum -c -
+                mv "$jar.part" "$jar"
+              fi
+              echo eula=true >/data/eula.txt
+              cp /config/server.properties /data/server.properties
+              if [ -n "${RCON_PASSWORD:-}" ]; then
+                { grep -v '^rcon.password=' /data/server.properties; echo "rcon.password=$RCON_PASSWORD"; } >/data/server.properties.new
+                mv /data/server.properties.new /data/server.properties
+              fi
+              [ -e /data/whitelist.json ] || cp /config/whitelist.json /data/whitelist.json
+              mkdir -p /data/config
+              [ -e /data/config/paper-global.yml ] || cp /config/paper-global.yml /data/config/paper-global.yml
+              cp /opt/waity/start.sh /data/start.sh
+              chmod 755 /data/start.sh
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: server
+              mountPath: /config
+              readOnly: true
+      containers:
+        - name: waity
+          image: waity
+          args:
+            - -dir=/data
+            - -public=$(PUBLIC_HOST)
+            - -name=$(SERVER_NAME)
+            - -idle=$(IDLE)
+            - -players=/data/players.json
+          env:
+            - name: JAVA_OPTS
+              value: -Xms1G -Xmx2G
+          envFrom:
+            - configMapRef:
+                name: waity-env
+          ports:
+            - name: minecraft
+              containerPort: 25565
+          readinessProbe:
+            tcpSocket:
+              port: minecraft
+          livenessProbe:
+            tcpSocket:
+              port: minecraft
+            initialDelaySeconds: 10
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1536Mi
+            limits:
+              memory: 3Gi
+          securityContext: *restricted
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: server
+          configMap:
+            name: waity-server
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 5Gi

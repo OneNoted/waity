@@ -2,3 +2,7 @@
 /protocol/
 /src/lobby/world/datapack/
 /target/
+.terraform/
+*.tfstate
+*.tfstate.*
+/deploy/infra/cluster/.kube/

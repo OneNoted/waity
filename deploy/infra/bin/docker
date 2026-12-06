@@ -1,0 +1,6 @@
+#!/bin/sh
+# Shadows the docker CLI on PATH (see mise.toml). The tehcyx/kind provider ignores
+# KIND_EXPERIMENTAL_PROVIDER and picks docker whenever `docker -v` works, even though there is
+# no daemon here. With this shim kind's autodetection falls through to podman.
+echo "docker is shadowed on purpose, use podman" >&2
+exit 127

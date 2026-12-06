@@ -26,7 +26,7 @@ use rsa::pkcs8::EncodePublicKey;
 
 use self::course::Course;
 use self::crypto::Encrypt;
-use self::login::{Profile, mojang};
+use self::login::Profile;
 use self::nbt::Component;
 use self::packets::*;
 pub use self::recording::{Packet, parse_recording, save_recording, trim};
@@ -65,6 +65,18 @@ pub struct Options {
 }
 
 type Auth = Box<dyn Fn(&str, &str) -> io::Result<Profile> + Send + Sync>;
+
+/// The profile vanilla servers give `name` in offline mode.
+#[cfg(feature = "insecure-offline-auth")]
+fn offline(name: &str) -> Profile {
+    use sha1::{Digest, Sha1};
+    let hash = Sha1::digest(format!("OfflinePlayer:{name}"));
+    Profile {
+        id: hash[..16].try_into().expect("a SHA-1 digest is 20 bytes"),
+        name: name.to_string(),
+        properties: vec![],
+    }
+}
 
 pub struct Lobby {
     opts: Options,
@@ -165,7 +177,14 @@ impl Lobby {
     /// Loads the embedded recording and course, generates the RSA key and
     /// starts the keep-alive and music threads.
     pub fn new(opts: Options) -> io::Result<Arc<Lobby>> {
-        Lobby::start(opts, Box::new(mojang))
+        #[cfg(feature = "insecure-offline-auth")]
+        let auth: Auth = {
+            eprintln!("lobby: WARNING: built with insecure-offline-auth, accounts are not verified");
+            Box::new(|name, _| Ok(offline(name)))
+        };
+        #[cfg(not(feature = "insecure-offline-auth"))]
+        let auth: Auth = Box::new(login::mojang);
+        Lobby::start(opts, auth)
     }
 
     fn start(opts: Options, auth: Auth) -> io::Result<Arc<Lobby>> {

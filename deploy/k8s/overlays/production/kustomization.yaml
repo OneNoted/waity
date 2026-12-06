@@ -1,0 +1,19 @@
+# Set the image, PUBLIC_HOST and the whitelist for your server, then create the RCON secret first:
+#   kubectl -n waity create secret generic waity-rcon --from-literal=password="$(openssl rand -hex 16)"
+# The image must be built without insecure-offline-auth, so players are verified against Mojang.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: waity
+    newName: ghcr.io/gigantino/waity # placeholder, point it at your registry
+    newTag: latest
+configMapGenerator:
+  - name: waity-env
+    behavior: merge
+    literals:
+      - PUBLIC_HOST=play.example.com # placeholder, the address players type into their game
+patches:
+  - path: loadbalancer.yaml
+  - path: rcon-secret.yaml

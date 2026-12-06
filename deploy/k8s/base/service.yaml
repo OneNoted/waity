@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: waity
+  labels:
+    app.kubernetes.io/name: waity
+spec:
+  selector:
+    app.kubernetes.io/name: waity
+  ports:
+    - name: minecraft
+      port: 25565
+      targetPort: minecraft

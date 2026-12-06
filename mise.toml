@@ -1,0 +1,102 @@
+min_version = "2026.12.0"
+
+[tools]
+rust = { version = "1.96.1", components = "clippy,rustfmt" }
+opentofu = "1.13.11"
+kubectl = "1.36.7" # one minor behind the kind node (v1.36.4 pinned in the cluster module); skew is ±1
+kind = "0.33.0"
+helm = "4.3.2"
+flux2 = "2.10.1"
+kubeconform = "0.8.0"
+awscli = "2.43.3"
+java = "temurin-25.0.5+8.0.LTS" # for running Paper outside k8s
+
+[env]
+# moto stands in for AWS (state bucket only); the credentials are dummies
+AWS_ACCESS_KEY_ID = "test"
+AWS_SECRET_ACCESS_KEY = "test"
+AWS_REGION = "us-east-1"
+AWS_ENDPOINT_URL_S3 = "http://127.0.0.1:4566"
+KIND_EXPERIMENTAL_PROVIDER = "podman" # the docker socket is not available
+KUBECONFIG = "{{config_root}}/deploy/infra/cluster/.kube/config"
+_.path = ["{{config_root}}/deploy/infra/bin"] # shadows docker so tehcyx/kind autodetects podman
+
+[vars]
+moto_image = "docker.io/motoserver/moto:5.2.6"
+waity_image = "localhost/waity:local"
+
+[tasks."emulator:up"]
+description = "Start the moto AWS emulator (in-memory: a restart loses all state)"
+run = '''
+if [ "$(podman inspect -f '{% raw %}{{.State.Running}}{% endraw %}' waity-aws 2>/dev/null)" != true ]; then
+  podman run -d --replace --name waity-aws -p 127.0.0.1:4566:5000 {{vars.moto_image}} >/dev/null
+fi
+curl -fsS -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors "$AWS_ENDPOINT_URL_S3/moto-api/"
+'''
+
+[tasks."emulator:down"]
+description = "Remove the moto AWS emulator"
+run = "podman rm -f --ignore waity-aws"
+
+[tasks."infra:bootstrap"]
+description = "Create the tofu state bucket (local state, safe to re-run after an emulator restart)"
+depends = ["emulator:up"]
+run = '''
+tofu -chdir=deploy/infra/bootstrap init -input=false
+tofu -chdir=deploy/infra/bootstrap apply -input=false -auto-approve
+'''
+
+[tasks."infra:plan"]
+description = "Plan the kind cluster + Flux"
+depends = ["infra:bootstrap"]
+run = '''
+tofu -chdir=deploy/infra/cluster init -input=false
+tofu -chdir=deploy/infra/cluster plan -input=false
+'''
+
+[tasks."infra:apply"]
+description = "Create the kind cluster + Flux"
+depends = ["infra:bootstrap"]
+run = '''
+tofu -chdir=deploy/infra/cluster init -input=false
+tofu -chdir=deploy/infra/cluster apply -input=false -auto-approve
+'''
+
+[tasks."infra:destroy"]
+description = "Destroy the kind cluster + Flux"
+depends = ["infra:bootstrap"]
+run = '''
+tofu -chdir=deploy/infra/cluster init -input=false
+tofu -chdir=deploy/infra/cluster destroy -input=false -auto-approve
+'''
+
+[tasks.image]
+description = "Build the waity image and load it into the kind cluster (needs infra:apply first)"
+run = '''
+podman build -t {{vars.waity_image}} --build-arg FEATURES=insecure-offline-auth .
+archive="$(mktemp --suffix=.tar)"
+trap 'rm -f "$archive"' EXIT
+podman save --format docker-archive -o "$archive" {{vars.waity_image}}
+kind load image-archive --name waity "$archive"
+'''
+
+[tasks.e2e]
+description = "Join the local cluster through the NodePort with the example client"
+run = "cargo run --example e2e-client -- 127.0.0.1:25565 Alex"
+
+[tasks.up]
+description = "Emulator, state bucket, cluster + Flux, then the image"
+run = [
+  { task = "emulator:up" },
+  { task = "infra:bootstrap" },
+  { task = "infra:apply" },
+  { task = "image" },
+]
+
+[tasks.down]
+description = "Tear everything down (also removes a kind cluster orphaned by an emulator restart)"
+run = [
+  { task = "infra:destroy" },
+  "kind delete cluster --name waity",
+  { task = "emulator:down" },
+]
